@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Share2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Button } from "@/components/ui/Button";
 import { SummaryCards } from "@/components/dashboard/SummaryCards";
 import { CategoryBarChart } from "@/components/dashboard/CategoryBarChart";
 import { TrendChart } from "@/components/dashboard/TrendChart";
 import { RecentExpenses, RecentExpensesFooterLink } from "@/components/dashboard/RecentExpenses";
+import { ExportHubDrawer } from "@/components/cloud-export/ExportHubDrawer";
 import { useExpenses } from "@/context/ExpenseContext";
 import {
   getCategoryTotals,
@@ -20,6 +22,7 @@ import {
 
 export default function DashboardPage() {
   const { expenses, isLoading } = useExpenses();
+  const [isExportOpen, setIsExportOpen] = useState(false);
 
   const stats = useMemo(() => {
     const currentMonthKey = getCurrentMonthKey();
@@ -68,13 +71,19 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
           <p className="mt-1 text-sm text-slate-500">Your spending at a glance.</p>
         </div>
-        <Link
-          href="/expenses"
-          className="hidden items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 sm:inline-flex"
-        >
-          <Plus className="h-4 w-4" />
-          Add Expense
-        </Link>
+        <div className="hidden items-center gap-3 sm:flex">
+          <Button variant="secondary" onClick={() => setIsExportOpen(true)}>
+            <Share2 className="h-4 w-4" />
+            Export &amp; Share
+          </Button>
+          <Link
+            href="/expenses"
+            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800"
+          >
+            <Plus className="h-4 w-4" />
+            Add Expense
+          </Link>
+        </div>
       </div>
 
       <SummaryCards
@@ -103,6 +112,8 @@ export default function DashboardPage() {
         <RecentExpenses expenses={stats.recent} />
         {stats.recent.length > 0 && <RecentExpensesFooterLink />}
       </div>
+
+      <ExportHubDrawer isOpen={isExportOpen} onClose={() => setIsExportOpen(false)} expenses={expenses} />
     </div>
   );
 }
