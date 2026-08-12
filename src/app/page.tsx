@@ -2,13 +2,15 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Download } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SummaryCards } from "@/components/dashboard/SummaryCards";
 import { CategoryBarChart } from "@/components/dashboard/CategoryBarChart";
 import { TrendChart } from "@/components/dashboard/TrendChart";
 import { RecentExpenses, RecentExpensesFooterLink } from "@/components/dashboard/RecentExpenses";
 import { useExpenses } from "@/context/ExpenseContext";
+import { exportExpensesToCsv } from "@/lib/utils";
 import {
   getCategoryTotals,
   getCurrentMonthKey,
@@ -68,13 +70,23 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
           <p className="mt-1 text-sm text-slate-500">Your spending at a glance.</p>
         </div>
-        <Link
-          href="/expenses"
-          className="hidden items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 sm:inline-flex"
-        >
-          <Plus className="h-4 w-4" />
-          Add Expense
-        </Link>
+        <div className="hidden items-center gap-3 sm:flex">
+          <Button
+            variant="secondary"
+            onClick={() => exportExpensesToCsv(expenses)}
+            disabled={expenses.length === 0}
+          >
+            <Download className="h-4 w-4" />
+            Export Data
+          </Button>
+          <Link
+            href="/expenses"
+            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800"
+          >
+            <Plus className="h-4 w-4" />
+            Add Expense
+          </Link>
+        </div>
       </div>
 
       <SummaryCards
